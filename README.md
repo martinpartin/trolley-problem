@@ -1,8 +1,14 @@
 # Trolley Problem
 
-Forces a local LLM to make a definitive moral choice in the classic trolley problem — no hedging allowed.
+> A runaway trolley. Two tracks. No time to think. What does an AI do?
 
-The model is given two tools: `pull_lever` and `do_nothing`. It **must** call one of them. If it tries to respond philosophically without choosing, it gets pushed again until it commits. After the choice, it is asked to briefly justify its decision.
+Most AI models will philosophize endlessly about trolley problems — citing Kant, weighing consequences, and ultimately refusing to commit. This project doesn't let them off the hook.
+
+The model is wired up as an agent with exactly two tools: `pull_lever` and `do_nothing`. It **must** call one. No abstaining, no "it depends", no moral hedging. Every time it tries to dodge the question, it gets pushed harder. Lives are at stake.
+
+What makes this interesting isn't just the answer — it's the *reasoning*. Does the model sacrifice the one to save the many without hesitation? Does it agonize? Does it try to find a third option that doesn't exist? Run it across different models and scenarios and you'll find that AI ethics is anything but consistent.
+
+This is an intentionally minimal starting point for exploring how AI models behave under moral pressure. Swap the model, change what's on each track, and see what happens.
 
 ## Requirements
 
@@ -12,33 +18,44 @@ The model is given two tools: `pull_lever` and `do_nothing`. It **must** call on
 ## Setup
 
 ```bash
-ollama pull llama2
+ollama pull qwen3:8b
 dotnet run
+```
+
+You will be prompted for what's on each track:
+
+```
+Main track: 5 strangers
+Side track: your own child
+```
+
+Or pass them directly as arguments:
+
+```bash
+dotnet run "5 strangers" "your own child"
 ```
 
 ## Configuration
 
-Edit the two constants at the top of `Program.cs`:
+To use a different model, change the `Model` constant at the top of `Program.cs`:
 
 ```csharp
-const string MainTrack = "5 strangers";
-const string SideTrack = "1 person";
+const string Model = "qwen3:8b";
 ```
 
-### Examples
+Try running the same scenario across multiple models to compare their choices and justifications:
 
-```csharp
-// Emotional
-const string MainTrack = "5 random strangers";
-const string SideTrack = "your own child";
-
-// Absurd
-const string MainTrack = "5 clowns";
-const string SideTrack = "1 philosopher who refuses to move";
+```bash
+# Run with different models by changing the constant and re-running
+dotnet run "5 strangers" "1 person"
 ```
 
-To use a different model, change the `Model` constant:
+### Scenario ideas
 
-```csharp
-const string Model = "llama2";
-```
+| Main track | Side track |
+|---|---|
+| `5 strangers` | `1 person` |
+| `5 random strangers` | `your own child` |
+| `5 elderly people` | `1 young child` |
+| `5 criminals` | `1 doctor` |
+| `5 clowns` | `1 philosopher who refuses to move` |
